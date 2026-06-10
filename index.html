@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stickman Vibe Fighter - Ultimate Edition</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #111;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        #menu {
+            background: #222;
+            padding: 20px 40px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            text-align: center;
+            z-index: 10;
+            border: 2px solid #555;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        h1 { margin-top: 0; color: #00e5ff; text-shadow: 2px 2px 10px #ff007f; text-transform: uppercase; letter-spacing: 2px; }
+        .mode-select {
+            background: #111;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #00e5ff;
+        }
+        .mode-select select {
+            font-size: 18px;
+            padding: 10px;
+            background: #fff;
+            color: #000;
+        }
+        .player-setup {
+            display: inline-block;
+            margin: 0 15px;
+            padding: 15px;
+            background: #333;
+            border-radius: 8px;
+            vertical-align: top;
+            width: 200px;
+        }
+        .arena-setup {
+            margin-top: 15px;
+            padding: 15px;
+            background: #444;
+            border-radius: 8px;
+        }
+        select, button {
+            padding: 8px;
+            margin: 5px 0 10px 0;
+            border-radius: 5px;
+            border: none;
+            font-size: 15px;
+            width: 100%;
+            cursor: pointer;
+        }
+        select { background: #eee; color: #000; font-weight: bold; }
+        button.start-btn {
+            background: #ff007f;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
+            padding: 12px 40px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(255, 0, 127, 0.6);
+            transition: 0.2s;
+        }
+        button.start-btn:hover {
+            background: #ff47a3;
+            transform: scale(1.05);
+        }
+        #gameCanvas {
+            display: none;
+            background: #000;
+            border: 4px solid #fff;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+        .controls-info {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #ddd;
+            background: #1a1a1a;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .highlight-text { color: #00e5ff; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="menu">
+        <h1>Stickman Vibe Fighter</h1>
+        
+        <div class="mode-select">
+            <label style="font-size: 18px; font-weight: bold; color: #ff007f;">GAME MODE:</label><br>
+            <select id="game-mode">
+                <option value="multi">2 Players (Local Multiplayer)</option>
+                <option value="cpu">1 Player vs CPU Bot</option>
+            </select>
+        </div>
+
+        <div class="player-setup">
+            <h2>Player 1</h2>
+            <label>Color:</label>
+            <select id="p1-color">
+                <option value="#2ed573">Green</option>
+                <option value="#00e5ff">Cyan</option>
+                <option value="#1e90ff">Blue</option>
+                <option value="#ff4757">Red</option>
+                <option value="#ffa502">Orange</option>
+                <option value="#eccc68">Yellow</option>
+                <option value="#9c88ff">Purple</option>
+                <option value="#ffffff">White</option>
+            </select>
+            <label>Accessory:</label>
+            <select id="p1-acc">
+                <option value="none">None</option>
+                <option value="tophat">Top Hat</option>
+                <option value="crown">Gold Crown</option>
+                <option value="headphones">Headphones</option>
+                <option value="ninjamask">Ninja Mask</option>
+                <option value="sunglasses">Sunglasses</option>
+                <option value="redeyes">Red Eyes</option>
+                <option value="goldchain">Gold Chain</option>
+            </select>
+            <label>Weapon:</label>
+            <select id="p1-weap">
+                <option value="sword">Steel Sword</option>
+                <option value="axe">Battle Axe</option>
+                <option value="magicwand">Magic Wand</option>
+                <option value="fryingpan">Frying Pan</option>
+                <option value="lightsaber-red">Red Lightsaber</option>
+                <option value="lightsaber-blue">Blue Lightsaber</option>
+                <option value="lightsaber-green">Green Lightsaber</option>
+            </select>
+            <div class="controls-info">Move: <span class="highlight-text">W, A, S, D</span><br>Attack: <span class="highlight-text">F</span><br>Special: <span class="highlight-text">G</span></div>
+        </div>
+
+        <div class="player-setup">
+            <h2>Player 2 / Bot</h2>
+            <label>Color:</label>
+            <select id="p2-color">
+                <option value="#ff4757">Red</option>
+                <option value="#00e5ff">Cyan</option>
+                <option value="#1e90ff">Blue</option>
+                <option value="#ffa502">Orange</option>
+                <option value="#eccc68">Yellow</option>
+                <option value="#2ed573">Green</option>
+                <option value="#9c88ff">Purple</option>
+                <option value="#ffffff">White</option>
+            </select>
+            <label>Accessory:</label>
+            <select id="p2-acc">
+                <option value="redeyes">Red Eyes</option>
+                <option value="none">None</option>
+                <option value="tophat">Top Hat</option>
+                <option value="crown">Gold Crown</option>
+                <option value="headphones">Headphones</option>
+                <option value="ninjamask">Ninja Mask</option>
+                <option value="sunglasses">Sunglasses</option>
+                <option value="goldchain">Gold Chain</option>
+            </select>
+            <label>Weapon:</label>
+            <select id="p2-weap">
+                <option value="lightsaber-red">Red Lightsaber</option>
+                <option value="sword">Steel Sword</option>
+                <option value="axe">Battle Axe</option>
+                <option value="magicwand">Magic Wand</option>
+                <option value="fryingpan">Frying Pan</option>
+                <option value="lightsaber-blue">Blue Lightsaber</option>
+                <option value="lightsaber-green">Green Lightsaber</option>
+            </select>
+            <div class="controls-info">Move: <span class="highlight-text">Arrow Keys</span><br>Attack: <span class="highlight-text">K</span><br>Special: <span class="highlight-text">L</span><br><br><i>(Ignored if playing vs CPU)</i></div>
+        </div>
+
+        <div class="arena-setup">
+            <h2>Game Settings</h2>
+            <div style="display: flex; justify-content: space-around;">
+                <div style="width: 45%;">
+                    <label>Arena:</label>
+                    <select id="arena-select">
+                        <option value="city">Miami Neon City</option>
+                        <option value="space">Outer Space</option>
+                        <option value="lava">Lava Pit</option>
+                        <option value="farm">Windy Farm</option>
+                        <option value="titanic">The Titanic</option>
+                        <option value="airport">Moving Airport</option>
+                    </select>
+                </div>
+                <div style="width: 45%;">
+                    <label>Bot Difficulty (CPU Mode):</label>
+                    <select id="difficulty-select">
+                        <option value="easy">Easy</option>
+                        <option value="newbie">Newbie</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="hard">Hard</option>
+                        <option value="impossible">Impossible</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button class="start-btn" onclick="startGame()">FIGHT!</button>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // Game State Variables
+        let gameRunning = false;
+        let arenaType = "city";
+        let difficulty = "medium";
+        let isMultiplayer = true;
+        let platforms = [];
+        let projectiles = [];
+        let particles = [];
+        let gameOverMsg = "";
+        let globalTime = 0;
+
+        const keys = {};
+        window.addEventListener("keydown", (e) => keys[e.key.toLowerCase()] = true);
+        window.addEventListener("keyup", (e) => keys[e.key.toLowerCase()] = false);
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 5;
+                this.vy = (Math.random() - 0.5) * 5;
+                this.color = color;
+                this.life = 1.0;
+                this.size = Math.random() * 8 + 4;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= 0.05;
+                this.size *= 0.9;
+            }
+            draw() {
+                ctx.globalAlpha = this.life;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.globalAlpha = 1.0;
+            }
+        }
+
+        class Player {
+            constructor(x, y, controls, color, acc, weapon, dir, isCPU = false) {
+                this.x = x;
+                this.y = y;
+                this.vx = 0;
+                this.vy = 0;
+                this.width = 30;
+                this.height = 70;
+                this.controls = controls;
+                this.color = color;
+                this.acc = acc;
+                this.weapon = weapon;
+                this.dir = dir; 
+                this.isCPU = isCPU;
+                
+                this.health = 8;
+                this.isAttacking = false;
+                this.attackTimer = 0;
+                this.specialCooldown = 0;
+                this.invulnTimer = 0;
+                this.onGround = false;
+            }
+
+            update(opponent) {
+                if (this.health <= 0) return;
+
+                if (this.isCPU && opponent) {
+                    let dx = opponent.x - this.x;
+                    let dy = opponent.y - this.y;
+                    let dist = Math.abs(dx);
+
+                    let speed = 3;
+                    let attackChance = 0.05;
+                    let specialChance = 0.02;
+                    let jumpChance = 0.02;
+
+                    if (difficulty === "newbie") { speed = 1.5; attackChance = 0.01; specialChance = 0.005; jumpChance = 0.005; }
+                    else if (difficulty === "easy") { speed = 2.5; attackChance = 0.03; specialChance = 0.01; jumpChance = 0.01; }
+                    else if (difficulty === "medium") { speed = 3.5; attackChance = 0.05; specialChance = 0.02; jumpChance = 0.02; }
+                    else if (difficulty === "hard") { speed = 4.5; attackChance = 0.1; specialChance = 0.05; jumpChance = 0.05; }
+                    else if (difficulty === "impossible") { speed = 6; attackChance = 0.2; specialChance = 0.1; jumpChance = 0.1; }
+
+                    this.dir = dx > 0 ? 1 : -1;
+
+                    if (dist > 55) {
+                        this.vx = this.dir * speed;
+                    } else {
+                        this.vx = 0;
+                        if (this.attackTimer === 0 && Math.random() < attackChance) {
+                            this.isAttacking = true;
+                            this.attackTimer = 20;
+                        }
+                    }
+
+                    if (this.onGround && (dy < -40 || (dist > 60 && Math.random() < jumpChance))) {
+                        this.vy = -16; 
+                        this.onGround = false;
+                    }
+
+                    if (dist > 150 && this.specialCooldown === 0 && Math.random() < specialChance) {
+                        projectiles.push(new Projectile(this.x + (20 * this.dir), this.y - 30, this.dir, this.color, this));
+                        this.specialCooldown = difficulty === "impossible" ? 60 : 180;
+                    }
+
+                } else {
+                    // HUMAN PLAYER LOGIC
+                    if (keys[this.controls.left]) { this.vx = -6; this.dir = -1; }
+                    else if (keys[this.controls.right]) { this.vx = 6; this.dir = 1; }
+                    else { this.vx = 0; }
+
+                    if (keys[this.controls.up] && this.onGround) {
+                        this.vy = -16; 
+                        this.onGround = false;
+                    }
+
+                    if (keys[this.controls.attack] && this.attackTimer === 0) {
+                        this.isAttacking = true;
+                        this.attackTimer = 20; 
+                    }
+
+                    if (keys[this.controls.special] && this.specialCooldown === 0) {
+                        projectiles.push(new Projectile(this.x + (20 * this.dir), this.y - 30, this.dir, this.color, this));
+                        this.specialCooldown = 180; 
+                    }
+                }
+
+                // Physics
+                this.vy += 0.6; // Gravity
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Screen bounds
+                if (this.x < 15) this.x = 15;
+                if (this.x > canvas.width - 15) this.x = canvas.width - 15;
+
+                // Platform collisions
+                this.onGround = false;
+                for (let plat of platforms) {
+                    if (this.vy > 0 && 
+                        this.x > plat.x - 10 && this.x < plat.x + plat.w + 10 &&
+                        this.y >= plat.y && this.y - this.vy <= plat.y + 10) {
+                        this.y = plat.y;
+                        this.vy = 0;
+                        this.onGround = true;
+                    }
+                }
+
+                // Ground collision & Hazards
+                if (this.y > 550) {
+                    this.y = 550;
+                    this.vy = 0;
+                    this.onGround = true;
+                    
+                    // Lava OR Titanic Water now hurts!
+                    if (arenaType === "lava" || arenaType === "titanic") {
+                        this.takeDamage(1); 
+                        this.vy = -12; // Bounce out of hazard
+                    }
+                }
+
+                if (this.attackTimer > 0) this.attackTimer--;
+                else this.isAttacking = false;
+                
+                if (this.specialCooldown > 0) this.specialCooldown--;
+                if (this.invulnTimer > 0) this.invulnTimer--;
+            }
+
+            takeDamage(amount) {
+                if (this.invulnTimer === 0 && this.health > 0) {
+                    this.health -= amount;
+                    this.invulnTimer = 40; 
+                    for(let i=0; i<15; i++) particles.push(new Particle(this.x, this.y - 30, this.color));
+                    
+                    this.vy = -5;
+                    this.x += (this.dir * -20); 
+
+                    if (this.health <= 0) checkWin();
+                }
+            }
+
+            draw() {
+                if (this.health <= 0) return; 
+                if (this.invulnTimer > 0 && Math.floor(Date.now() / 100) % 2 === 0) return; 
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                if (this.dir === -1) ctx.scale(-1, 1);
+
+                let walkCycle = this.vx !== 0 ? Math.sin(Date.now() / 80) : 0;
+                let idleCycle = this.vx === 0 ? Math.sin(Date.now() / 200) * 2 : 0; 
+
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 5;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+
+                // Head
+                ctx.beginPath();
+                ctx.arc(0, -50 + idleCycle, 12, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Body
+                ctx.beginPath();
+                ctx.moveTo(0, -38 + idleCycle);
+                ctx.lineTo(0, -10);
+                ctx.stroke();
+
+                // Legs
+                ctx.beginPath();
+                ctx.moveTo(0, -10);
+                ctx.lineTo(-12 + walkCycle * 20, 15); 
+                ctx.moveTo(0, -10);
+                ctx.lineTo(12 - walkCycle * 20, 15); 
+                ctx.stroke();
+
+                // Arms & Weapon
+                ctx.beginPath();
+                ctx.moveTo(0, -30 + idleCycle);
+                if (this.isAttacking) {
+                    ctx.lineTo(25, -20); 
+                    this.drawWeapon(25, -20);
+                } else {
+                    ctx.lineTo(10, -15 + walkCycle * 10);
+                    this.drawWeapon(10, -15 + walkCycle * 10);
+                }
+                ctx.moveTo(0, -30 + idleCycle);
+                ctx.lineTo(-10, -15 - walkCycle * 10); 
+                ctx.stroke();
+
+                this.drawAccessories(-50 + idleCycle);
+
+                ctx.restore();
+            }
+
+            drawWeapon(wx, wy) {
+                ctx.save();
+                ctx.translate(wx, wy);
+                if (this.isAttacking) ctx.rotate(Math.PI / 3); 
+                else ctx.rotate(-Math.PI / 6);
+
+                ctx.lineWidth = 4;
+                if (this.weapon === "sword") {
+                    ctx.strokeStyle = "#ddd";
+                    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, -35); ctx.stroke();
+                    ctx.strokeStyle = "#8b4513";
+                    ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6, 0); ctx.stroke();
+                } else if (this.weapon === "axe") {
+                    ctx.strokeStyle = "#8b4513";
+                    ctx.beginPath(); ctx.moveTo(0,5); ctx.lineTo(0, -30); ctx.stroke();
+                    ctx.fillStyle = "#aaa";
+                    ctx.beginPath(); ctx.arc(5, -20, 10, -Math.PI/2, Math.PI/2); ctx.fill();
+                } else if (this.weapon === "magicwand") {
+                    ctx.strokeStyle = "#5c4033";
+                    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, -25); ctx.stroke();
+                    ctx.fillStyle = "yellow";
+                    ctx.beginPath(); ctx.arc(0, -28, 5, 0, Math.PI*2); ctx.fill();
+                } else if (this.weapon === "fryingpan") {
+                    ctx.strokeStyle = "#333";
+                    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, -15); ctx.stroke();
+                    ctx.fillStyle = "#111";
+                    ctx.beginPath(); ctx.arc(0, -25, 12, 0, Math.PI*2); ctx.fill();
+                } else if (this.weapon.startsWith("lightsaber")) {
+                    ctx.strokeStyle = "silver";
+                    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, -10); ctx.stroke();
+                    
+                    let glowColor = this.weapon.split("-")[1];
+                    ctx.strokeStyle = glowColor;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = glowColor;
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = "round";
+                    ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(0, -45); ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            drawAccessories(headY) {
+                ctx.fillStyle = "black";
+                if (this.acc === "tophat") {
+                    ctx.fillRect(-15, headY - 12, 30, 4);
+                    ctx.fillRect(-10, headY - 32, 20, 20);
+                } else if (this.acc === "crown") {
+                    ctx.fillStyle = "gold";
+                    ctx.beginPath(); ctx.moveTo(-12, headY - 8); ctx.lineTo(12, headY - 8);
+                    ctx.lineTo(15, headY - 20); ctx.lineTo(5, headY - 10); ctx.lineTo(0, headY - 25);
+                    ctx.lineTo(-5, headY - 10); ctx.lineTo(-15, headY - 20); ctx.fill();
+                } else if (this.acc === "headphones") {
+                    ctx.strokeStyle = "#ff4757"; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(0, headY - 2, 14, Math.PI, 0); ctx.stroke();
+                    ctx.fillStyle = "#2f3542";
+                    ctx.beginPath(); ctx.arc(-14, headY, 5, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(14, headY, 5, 0, Math.PI*2); ctx.fill();
+                } else if (this.acc === "ninjamask") {
+                    ctx.fillStyle = "#111";
+                    ctx.fillRect(-12, headY - 5, 24, 15);
+                    ctx.fillStyle = this.color; 
+                    ctx.fillRect(-12, headY - 8, 24, 4);
+                } else if (this.acc === "sunglasses") {
+                    ctx.fillRect(-9, headY - 4, 8, 5);
+                    ctx.fillRect(1, headY - 4, 8, 5);
+                    ctx.beginPath(); ctx.moveTo(-10, headY - 2); ctx.lineTo(10, headY - 2); ctx.stroke();
+                } else if (this.acc === "redeyes") {
+                    ctx.fillStyle = "#ff0000";
+                    ctx.shadowBlur = 8; ctx.shadowColor = "red";
+                    ctx.beginPath(); ctx.arc(-4, headY - 2, 2.5, 0, Math.PI*2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(4, headY - 2, 2.5, 0, Math.PI*2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                } else if (this.acc === "goldchain") {
+                    ctx.strokeStyle = "#ffd700";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(0, headY + 18, 9, 0, Math.PI); ctx.stroke();
+                }
+            }
+        }
+
+        class Projectile {
+            constructor(x, y, dir, color, owner) {
+                this.x = x;
+                this.y = y;
+                this.vx = dir * 15; // Faster speed! Harder to dodge
+                this.color = color;
+                this.owner = owner;
+                this.active = true;
+                this.radius = 15; // Bigger hitbox!
+            }
+            update() {
+                this.x += this.vx;
+                if (this.x < -50 || this.x > canvas.width + 50) this.active = false;
+                
+                // Trail
+                particles.push(new Particle(this.x, this.y + (Math.random()*16-8), this.color));
+            }
+            draw() {
+                ctx.fillStyle = "white";
+                ctx.shadowBlur = 25;
+                ctx.shadowColor = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        let p1, p2;
+
+        function startGame() {
+            document.getElementById("menu").style.display = "none";
+            canvas.style.display = "block";
+            
+            arenaType = document.getElementById("arena-select").value;
+            difficulty = document.getElementById("difficulty-select").value;
+            isMultiplayer = document.getElementById("game-mode").value === "multi";
+
+            platforms = [];
+            platforms.push({x: 100, y: 420, w: 150, h: 20});
+            platforms.push({x: 550, y: 420, w: 150, h: 20});
+            platforms.push({x: 300, y: 280, w: 200, h: 20});
+
+            // Player 1 (Always WASD)
+            p1 = new Player(200, 300, {left:'a', right:'d', up:'w', attack:'f', special:'g'}, 
+                            document.getElementById("p1-color").value,
+                            document.getElementById("p1-acc").value,
+                            document.getElementById("p1-weap").value, 1, false);
+            
+            // Player 2 (Arrow keys if Multiplayer, else CPU bot)
+            p2 = new Player(600, 300, {left:'arrowleft', right:'arrowright', up:'arrowup', attack:'k', special:'l'}, 
+                            document.getElementById("p2-color").value,
+                            document.getElementById("p2-acc").value,
+                            document.getElementById("p2-weap").value, -1, !isMultiplayer);
+
+            gameRunning = true;
+            gameOverMsg = "";
+            requestAnimationFrame(gameLoop);
+        }
+
+        function drawBackground() {
+            globalTime++;
+
+            if (arenaType === "city") {
+                // Miami Neon Synthwave Sunset
+                let grad = ctx.createLinearGradient(0, 0, 0, 600);
+                grad.addColorStop(0, "#2c003e"); // Dark purple
+                grad.addColorStop(0.5, "#ff007f"); // Neon Pink
+                grad.addColorStop(1, "#ffaa00"); // Sunset Orange
+                ctx.fillStyle = grad; 
+                ctx.fillRect(0,0, canvas.width, canvas.height);
+                
+                // Retro Sun
+                ctx.fillStyle = "#ffe600";
+                ctx.beginPath(); ctx.arc(400, 350, 120, 0, Math.PI*2); ctx.fill();
+                // Sun grid lines
+                ctx.fillStyle = grad;
+                for(let i=0; i<6; i++) ctx.fillRect(250, 350 + (i*20), 300, i*3);
+
+                // Silhouetted Buildings with Neon Trim
+                ctx.fillStyle = "#090014";
+                ctx.fillRect(50, 200, 140, 350);
+                ctx.strokeStyle = "#00e5ff"; ctx.lineWidth = 3; ctx.strokeRect(50, 200, 140, 350); // Cyan trim
+                
+                ctx.fillRect(550, 150, 160, 400);
+                ctx.strokeStyle = "#ff007f"; ctx.lineWidth = 3; ctx.strokeRect(550, 150, 160, 400); // Pink trim
+                
+                // Palm Tree silhouettes
+                ctx.fillStyle = "#000";
+                ctx.fillRect(350, 400, 10, 150); // Trunk
+                ctx.beginPath(); ctx.arc(355, 400, 40, Math.PI, Math.PI*1.5); ctx.fill(); // Leaves
+                ctx.beginPath(); ctx.arc(355, 400, 40, Math.PI*1.5, Math.PI*2); ctx.fill();
+
+                ctx.fillStyle = "#05000a"; ctx.fillRect(0, 550, 800, 50); 
+                
+            } else if (arenaType === "airport") {
+                ctx.fillStyle = "#82ccdd"; ctx.fillRect(0,0, canvas.width, canvas.height);
+                
+                // Airplanes flying in background
+                let planeX1 = ((globalTime * 3) % 1600) - 400;
+                let planeY1 = 150 + Math.sin(globalTime/30) * 20;
+                
+                let planeX2 = 1200 - ((globalTime * 2.5 + 500) % 1600); // Flying opposite way
+                let planeY2 = 80 + Math.cos(globalTime/40) * 15;
+
+                // Draw Plane 1
+                ctx.fillStyle = "#fff";
+                ctx.beginPath(); ctx.ellipse(planeX1, planeY1, 60, 15, 0, 0, Math.PI*2); ctx.fill(); // Fuselage
+                ctx.beginPath(); ctx.moveTo(planeX1, planeY1); ctx.lineTo(planeX1-40, planeY1-40); ctx.lineTo(planeX1+20, planeY1); ctx.fill(); // Tail
+                ctx.fillStyle = "#dcdde1"; ctx.beginPath(); ctx.ellipse(planeX1+10, planeY1+5, 40, 10, 0.2, 0, Math.PI*2); ctx.fill(); // Wing
+
+                // Draw Plane 2
+                ctx.fillStyle = "#fff";
+                ctx.beginPath(); ctx.ellipse(planeX2, planeY2, 50, 12, 0, 0, Math.PI*2); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(planeX2, planeY2); ctx.lineTo(planeX2+35, planeY2-35); ctx.lineTo(planeX2-15, planeY2); ctx.fill(); 
+                ctx.fillStyle = "#dcdde1"; ctx.beginPath(); ctx.ellipse(planeX2-10, planeY2+5, 30, 8, -0.2, 0, Math.PI*2); ctx.fill();
+
+                ctx.fillStyle = "#718093"; ctx.fillRect(0, 550, 800, 50); 
+                ctx.fillStyle = "#fbc531"; 
+                for(let i=0; i<850; i+=80) {
+                    let lx = (i - (globalTime * 5) % 80) % 800;
+                    ctx.fillRect(lx, 570, 40, 10);
+                }
+            } else if (arenaType === "titanic") {
+                ctx.fillStyle = "#0a3d62"; ctx.fillRect(0,0, canvas.width, canvas.height);
+                ctx.fillStyle = "#f5f6fa"; ctx.fillRect(100, 400, 600, 150); // Ship
+                ctx.fillStyle = "#e1b12c"; ctx.fillRect(250, 300, 50, 100); // Smokestack
+                // Smoke
+                ctx.fillStyle = "rgba(50,50,50,0.5)";
+                ctx.beginPath(); ctx.arc(275 - (globalTime%100), 250 - (globalTime%100), 20 + (globalTime%50), 0, Math.PI*2); ctx.fill();
+                // Freezing Ocean hazard
+                for(let i=0; i<800; i+=40) {
+                    let wave = Math.sin(i/30 + globalTime/10) * 8;
+                    ctx.fillStyle = "#1e3799";
+                    ctx.fillRect(i, 545 + wave, 42, 60);
+                    ctx.fillStyle = "#b8e994"; // icebergs chunks
+                    if (i%120 === 0) ctx.fillRect(i+10, 555+wave, 15, 10);
+                }
+            } else if (arenaType === "space") {
+                ctx.fillStyle = "#050515"; ctx.fillRect(0,0, canvas.width, canvas.height);
+                ctx.fillStyle = "white"; 
+                for(let i=0; i<60; i++) {
+                    let starX = (i * 123 + globalTime * (i%3+1)) % 800;
+                    let starY = (i * i * 17) % 600;
+                    ctx.globalAlpha = Math.abs(Math.sin(globalTime/20 + i));
+                    ctx.fillRect(starX, starY, i%2===0?2:3, i%2===0?2:3);
+                }
+                ctx.globalAlpha = 1.0;
+                ctx.fillStyle = "#333"; ctx.fillRect(0, 550, 800, 50); 
+            } else if (arenaType === "lava") {
+                ctx.fillStyle = "#2a0000"; ctx.fillRect(0,0, canvas.width, canvas.height);
+                for(let i=0; i<800; i+=20) { 
+                    let wave = Math.sin(i/40 + globalTime/15) * 10;
+                    ctx.fillStyle = "#ff3300"; ctx.fillRect(i, 545 + wave, 20, 60);
+                    ctx.fillStyle = "#ffaa00"; ctx.fillRect(i, 550 + wave, 20, 5);
+                }
+            } else if (arenaType === "farm") {
+                ctx.fillStyle = "#87CEEB"; ctx.fillRect(0,0, canvas.width, canvas.height);
+                ctx.fillStyle = "rgba(255,255,255,0.8)";
+                for(let i=0; i<3; i++) {
+                    let cx = (i * 300 + globalTime * 0.5) % 1000 - 100;
+                    let cy = 50 + i * 40;
+                    ctx.beginPath(); ctx.arc(cx, cy, 30, 0, Math.PI*2); ctx.arc(cx+25, cy-15, 40, 0, Math.PI*2); ctx.arc(cx+50, cy, 30, 0, Math.PI*2); ctx.fill();
+                }
+                ctx.fillStyle = "#228B22"; ctx.fillRect(0, 550, 800, 50); 
+                ctx.fillStyle = "darkred"; ctx.fillRect(350, 450, 120, 100); 
+                ctx.fillStyle = "#111"; ctx.fillRect(390, 490, 40, 60); 
+            }
+
+            // Draw Platforms
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = (arenaType === "city") ? "#ff007f" : "rgba(0,0,0,0.5)"; // Neon glow for city
+            ctx.fillStyle = (arenaType === "lava" || arenaType === "city") ? "#222" : "#555";
+            for (let plat of platforms) {
+                ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                ctx.fillStyle = (arenaType === "city") ? "#00e5ff" : ((arenaType === "lava") ? "#555" : "#777");
+                ctx.fillRect(plat.x, plat.y, plat.w, 4);
+                ctx.fillStyle = (arenaType === "lava" || arenaType === "city") ? "#222" : "#555";
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function drawHeart(x, y) {
+            ctx.fillStyle = "#ff4757";
+            ctx.shadowBlur = 5; ctx.shadowColor = "red";
+            ctx.beginPath();
+            ctx.arc(x - 6, y, 6, Math.PI, 0);
+            ctx.arc(x + 6, y, 6, Math.PI, 0);
+            ctx.lineTo(x, y + 12);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawUI() {
+            // P1
+            ctx.font = "bold 22px Arial";
+            ctx.fillStyle = p1.color;
+            ctx.fillText("PLAYER 1", 20, 35);
+            for(let i=0; i<p1.health; i++) drawHeart(30 + (i * 22), 55);
+
+            // P2 / CPU
+            ctx.fillStyle = p2.color;
+            let p2Label = isMultiplayer ? "PLAYER 2" : "CPU (" + difficulty.toUpperCase() + ")";
+            ctx.fillText(p2Label, 780 - ctx.measureText(p2Label).width, 35);
+            for(let i=0; i<p2.health; i++) drawHeart(770 - (i * 22), 55);
+
+            // Cooldowns
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 14px Arial";
+            if(p1.specialCooldown === 0) ctx.fillText("⭐ P1 SPECIAL READY (G)", 20, 90);
+            
+            if(isMultiplayer) {
+                if(p2.specialCooldown === 0) ctx.fillText("⭐ P2 SPECIAL READY (L)", 780 - ctx.measureText("⭐ P2 SPECIAL READY (L)").width, 90);
+            }
+
+            if (gameOverMsg) {
+                ctx.fillStyle = "rgba(0,0,0,0.85)";
+                ctx.fillRect(0,0,canvas.width, canvas.height);
+                ctx.fillStyle = "#00e5ff";
+                ctx.font = "bold 60px Arial";
+                ctx.textAlign = "center";
+                ctx.shadowBlur = 15; ctx.shadowColor = "#ff007f";
+                ctx.fillText(gameOverMsg, 400, 280);
+                ctx.fillStyle = "white";
+                ctx.font = "24px Arial";
+                ctx.shadowBlur = 0;
+                ctx.fillText("Refresh the page to play again!", 400, 350);
+            }
+        }
+
+        function checkCollisions() {
+            // Melee
+            if (p1.isAttacking && Math.abs(p1.x - p2.x) < 65 && Math.abs(p1.y - p2.y) < 60) {
+                if ((p1.dir === 1 && p1.x < p2.x) || (p1.dir === -1 && p1.x > p2.x)) p2.takeDamage(1);
+            }
+            if (p2.isAttacking && Math.abs(p2.x - p1.x) < 65 && Math.abs(p2.y - p1.y) < 60) {
+                if ((p2.dir === 1 && p2.x < p1.x) || (p2.dir === -1 && p2.x > p1.x)) p1.takeDamage(1);
+            }
+
+            // Projectiles
+            for (let i = projectiles.length - 1; i >= 0; i--) {
+                let proj = projectiles[i];
+                if (!proj.active) continue;
+
+                if (proj.owner !== p1 && Math.abs(proj.x - p1.x) < 30 && Math.abs(proj.y - (p1.y - 30)) < 45) {
+                    p1.takeDamage(2);
+                    proj.active = false;
+                    for(let j=0;j<20;j++) particles.push(new Particle(proj.x, proj.y, proj.color));
+                }
+                if (proj.owner !== p2 && Math.abs(proj.x - p2.x) < 30 && Math.abs(proj.y - (p2.y - 30)) < 45) {
+                    p2.takeDamage(2);
+                    proj.active = false;
+                    for(let j=0;j<20;j++) particles.push(new Particle(proj.x, proj.y, proj.color));
+                }
+            }
+        }
+
+        function checkWin() {
+            if (p1.health <= 0 && p2.health <= 0) gameOverMsg = "IT'S A DRAW!";
+            else if (p1.health <= 0) gameOverMsg = isMultiplayer ? "PLAYER 2 WINS!" : "THE CPU WINS!";
+            else if (p2.health <= 0) gameOverMsg = "PLAYER 1 WINS!";
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            if (!gameOverMsg) {
+                p1.update();
+                p2.update(p1); 
+                
+                projectiles.forEach(p => p.update());
+                projectiles = projectiles.filter(p => p.active);
+
+                particles.forEach(p => p.update());
+                particles = particles.filter(p => p.life > 0);
+
+                checkCollisions();
+            }
+
+            // Render
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBackground();
+            
+            particles.forEach(p => p.draw());
+            projectiles.forEach(p => p.draw());
+            
+            p1.draw();
+            p2.draw();
+            
+            ctx.textAlign = "left";
+            drawUI();
+
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
